@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "4000:4000"         # adjust if your backend listens on another port
+    env_file:
+      - ./backend/.env      # if you have an .env in backend
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:3000"         # adjust based on frontend dev server port
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.3
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    volumes:
+      - ./database/db_dump.sql:/docker-entrypoint-initdb.d/db_dump.sql
+    ports:
+      - "3306:3306"
+    restart: unless-stopped
